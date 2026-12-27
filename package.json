@@ -23,7 +23,7 @@
     "db:studio": "drizzle-kit studio"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261217.1",
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@playwright/test": "^1.65.1",
     "@sveltejs/adapter-cloudflare": "^10.0.0",
     "@sveltejs/kit": "^3.3.0",
@@ -36,6 +36,7 @@
     "@vitejs/devtools-vite": "^0.8.3",
     "@vitejs/devtools-vitest": "^0.8.3",
     "@vitest/browser-playwright": "catalog:",
+    "cf": "^1.4.0",
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
     "playwright": "^1.65.1",
