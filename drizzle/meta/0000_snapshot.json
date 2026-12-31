@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "f440da7e-0f4d-4577-81b1-334344ba8464",
+  "id": "0f00e722-4477-4837-8fa6-32cf69154483",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "chiraura_images": {
@@ -12,7 +12,7 @@
           "type": "integer",
           "primaryKey": true,
           "notNull": true,
-          "autoincrement": true
+          "autoincrement": false
         },
         "public_id": {
           "name": "public_id",
@@ -111,7 +111,7 @@
           "type": "integer",
           "primaryKey": true,
           "notNull": true,
-          "autoincrement": true
+          "autoincrement": false
         },
         "public_id": {
           "name": "public_id",

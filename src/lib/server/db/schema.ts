@@ -3,7 +3,7 @@ import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 export const chirauraPosts = sqliteTable(
   "chiraura_posts",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: integer("id").primaryKey(),
     publicId: text("public_id").notNull().unique(),
     body: text("body").notNull(),
     visibility: text("visibility", { enum: ["public", "private"] })
@@ -23,7 +23,7 @@ export const chirauraPosts = sqliteTable(
 export const chirauraImages = sqliteTable(
   "chiraura_images",
   {
-    id: integer("id").primaryKey({ autoIncrement: true }),
+    id: integer("id").primaryKey(),
     publicId: text("public_id").notNull().unique(),
     postId: integer("post_id")
       .notNull()

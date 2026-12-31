@@ -1,5 +1,5 @@
 CREATE TABLE `chiraura_images` (
-	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`id` integer PRIMARY KEY NOT NULL,
 	`public_id` text NOT NULL,
 	`post_id` integer NOT NULL,
 	`r2_key` text NOT NULL,
@@ -15,7 +15,7 @@ CREATE UNIQUE INDEX `chiraura_images_public_id_unique` ON `chiraura_images` (`pu
 CREATE UNIQUE INDEX `chiraura_images_r2_key_unique` ON `chiraura_images` (`r2_key`);--> statement-breakpoint
 CREATE INDEX `chiraura_images_post_idx` ON `chiraura_images` (`post_id`);--> statement-breakpoint
 CREATE TABLE `chiraura_posts` (
-	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`id` integer PRIMARY KEY NOT NULL,
 	`public_id` text NOT NULL,
 	`body` text NOT NULL,
 	`visibility` text DEFAULT 'public' NOT NULL,
