@@ -6,7 +6,9 @@
   },
   "include": [
     "src",
+    "scripts",
     "vite.config.ts",
+    "cloudflare.config.ts",
     "playwright.config.ts",
     ".cloudflare/types",
     "drizzle.config.ts"
