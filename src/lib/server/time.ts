@@ -21,11 +21,6 @@ export function formatDateTime(epochMs: number): string {
   return `${zdt.year}年${zdt.month}月${zdt.day}日 ${pad2(zdt.hour)}:${pad2(zdt.minute)}`;
 }
 
-export function formatDate(epochMs: number): string {
-  const zdt = zonedDateTime(epochMs);
-  return `${zdt.year}年${zdt.month}月${zdt.day}日`;
-}
-
 /** Machine-readable value for <time datetime>. */
 export function formatIso(epochMs: number): string {
   return Temporal.Instant.fromEpochMilliseconds(epochMs).toString();

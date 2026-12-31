@@ -112,10 +112,18 @@ db.exec("begin");
 try {
   // Replace previously seeded sample posts so the sample set stays in sync.
   const allIds = [...publicIds, ...privateIds, deletedId];
+  const idPlaceholders = allIds.map(() => "?").join(", ");
+  db.prepare(
+    `delete from chiraura_images
+     where post_id in (
+       select id from chiraura_posts
+       where public_id like 'sample%' or public_id in (${idPlaceholders})
+     )`,
+  ).run(...allIds);
   db.prepare(
     `delete from chiraura_posts
      where public_id like 'sample%'
-        or public_id in (${allIds.map(() => "?").join(", ")})`,
+        or public_id in (${idPlaceholders})`,
   ).run(...allIds);
 
   publicSamples.forEach((body, i) => {

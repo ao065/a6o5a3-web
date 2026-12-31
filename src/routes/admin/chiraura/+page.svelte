@@ -27,6 +27,7 @@
   let converted = $state(false);
   let imagesInput: HTMLInputElement | undefined = $state();
   let formElement: HTMLFormElement | undefined = $state();
+  let skipNextDraftWrite = false;
 
   const errors = $derived(form?.action === "create" ? form.errors : undefined);
 
@@ -48,8 +49,10 @@
   onMount(() => {
     mounted = true;
     try {
-      if (data.justPosted) localStorage.removeItem(DRAFT_KEY);
-      else loadDraft();
+      if (data.justPosted) {
+        localStorage.removeItem(DRAFT_KEY);
+        skipNextDraftWrite = true;
+      } else if (form?.action !== "create") loadDraft();
     } catch {
       // localStorage may be unavailable
     }
@@ -57,6 +60,10 @@
 
   $effect(() => {
     if (!mounted) return;
+    if (skipNextDraftWrite) {
+      skipNextDraftWrite = false;
+      return;
+    }
     const draft = JSON.stringify({ body, visibility });
     try {
       localStorage.setItem(DRAFT_KEY, draft);
@@ -122,9 +129,11 @@
         transfer.items.add(new File([blob], replaceExtension(file.name), { type: "image/webp" }));
       }
       imagesInput.files = transfer.files;
+      if (!formElement) throw new Error("フォームを送信できませんでした");
       converted = true;
-      formElement?.requestSubmit();
+      formElement.requestSubmit();
     } catch (error) {
+      converted = false;
       imageError = error instanceof Error ? error.message : "画像を変換できませんでした";
     } finally {
       converting = false;

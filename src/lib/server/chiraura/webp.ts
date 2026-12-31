@@ -11,9 +11,10 @@ const ascii = (b: Uint8Array, o: number) => String.fromCharCode(b[o], b[o + 1], 
 
 /**
  * Validates a WebP container without decoding pixels.
- * Rejects EXIF/XMP/ICC/unknown chunks and anything that is not a single
+ * Rejects EXIF/XMP/unknown chunks and anything that is not a single
  * still image, so stripped-metadata files produced by canvas are accepted
  * and everything else (including files that still carry EXIF) is not.
+ * ICC profiles are allowed because Chromium's canvas encoder emits one.
  */
 export function inspectWebp(buffer: Uint8Array): WebpInspection {
   const fail = (reason: string): WebpInspection => ({ ok: false, reason });
@@ -40,6 +41,7 @@ export function inspectWebp(buffer: Uint8Array): WebpInspection {
 
     if (fourcc === "VP8X") {
       if (size !== 10) return fail("VP8Xチャンクが不正です");
+      if (canvas) return fail("VP8Xチャンクが複数あります");
       const flags = buffer[dataStart];
       // Alpha (0x10) and ICC (0x20) are acceptable: Chromium's canvas encoder
       // emits an ICCP chunk with the sRGB profile. EXIF (0x08), XMP (0x04),
@@ -51,6 +53,7 @@ export function inspectWebp(buffer: Uint8Array): WebpInspection {
         height: 1 + u24(buffer, dataStart + 7),
       };
     } else if (fourcc === "VP8 ") {
+      if (hasImage) return fail("複数の画像チャンクを含んでいます");
       if (size < 10) return fail("VP8チャンクが不正です");
       if (
         buffer[dataStart + 3] !== 0x9d ||
@@ -65,6 +68,7 @@ export function inspectWebp(buffer: Uint8Array): WebpInspection {
       };
       hasImage = true;
     } else if (fourcc === "VP8L") {
+      if (hasImage) return fail("複数の画像チャンクを含んでいます");
       if (size < 5 || buffer[dataStart] !== 0x2f) return fail("VP8Lチャンクが不正です");
       const bits = u32(buffer, dataStart + 1);
       frame = {
@@ -76,6 +80,9 @@ export function inspectWebp(buffer: Uint8Array): WebpInspection {
       hasAlphaChunk = true;
     }
 
+    if (size & 1) {
+      if (dataEnd >= len || buffer[dataEnd] !== 0) return fail("パディングが不正です");
+    }
     offset = dataEnd + (size & 1);
   }
 

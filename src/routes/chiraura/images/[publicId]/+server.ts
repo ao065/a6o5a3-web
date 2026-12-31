@@ -16,10 +16,16 @@ export const GET: RequestHandler = async ({ params, request }) => {
   const image = await getPublicImage(getDb(), params.publicId);
   if (!image) return new Response("Not Found", { status: 404 });
 
-  const etag = `"${image.r2Key}"`;
+  const etag = `"${image.publicId}"`;
   const cacheControl = "public, no-cache";
   const ifNoneMatch = request.headers.get("if-none-match");
-  if (ifNoneMatch && ifNoneMatch.split(",").some((tag) => tag.trim() === etag)) {
+  if (
+    ifNoneMatch &&
+    ifNoneMatch.split(",").some((tag) => {
+      const trimmed = tag.trim();
+      return trimmed === "*" || trimmed === etag || trimmed === `W/${etag}`;
+    })
+  ) {
     return new Response(null, {
       status: 304,
       headers: { ETag: etag, "Cache-Control": cacheControl },

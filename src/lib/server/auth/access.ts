@@ -39,8 +39,10 @@ export async function verifyAccessJwt(
     const { payload } = await jwtVerify(token, keySet ?? getKeySet(config.teamDomain), {
       issuer: normalizeTeamDomain(config.teamDomain),
       audience: config.audience,
+      algorithms: ["RS256"],
     });
-    return { email: typeof payload.email === "string" ? payload.email : "" };
+    if (typeof payload.email !== "string" || payload.email.length === 0) return null;
+    return { email: payload.email };
   } catch {
     return null;
   }

@@ -1,4 +1,6 @@
 import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
+import type { BatchItem } from "drizzle-orm/batch";
+import { nanoid } from "nanoid";
 import { encodeCursor, type Cursor } from "#lib/chiraura/cursor.ts";
 import type { Visibility } from "#lib/chiraura/validation.ts";
 import type { Db } from "../db";
@@ -6,6 +8,8 @@ import { chirauraImages, chirauraPosts } from "../db/schema";
 import { deleteImages } from "./storage";
 
 export const FEED_PAGE_SIZE = 20;
+const IMAGE_QUERY_CHUNK_SIZE = 100;
+const MAX_ID_RETRIES = 3;
 
 export type PostImage = {
   publicId: string;
@@ -39,18 +43,22 @@ function toPostImage(row: typeof chirauraImages.$inferSelect): PostImage {
 
 async function attachImages(db: Db, rows: PostRow[]): Promise<PostWithImages[]> {
   if (rows.length === 0) return [];
-  const ids = rows.map((row) => row.id);
-  const imageRows = await db
-    .select()
-    .from(chirauraImages)
-    .where(inArray(chirauraImages.postId, ids))
-    .orderBy(chirauraImages.position, chirauraImages.id);
-
   const byPost = new Map<number, PostImage[]>();
-  for (const image of imageRows) {
-    const list = byPost.get(image.postId) ?? [];
-    list.push(toPostImage(image));
-    byPost.set(image.postId, list);
+
+  // D1 allows at most 100 bound parameters per query, so load images in chunks.
+  for (let start = 0; start < rows.length; start += IMAGE_QUERY_CHUNK_SIZE) {
+    const ids = rows.slice(start, start + IMAGE_QUERY_CHUNK_SIZE).map((row) => row.id);
+    const imageRows = await db
+      .select()
+      .from(chirauraImages)
+      .where(inArray(chirauraImages.postId, ids))
+      .orderBy(chirauraImages.position, chirauraImages.id);
+
+    for (const image of imageRows) {
+      const list = byPost.get(image.postId) ?? [];
+      list.push(toPostImage(image));
+      byPost.set(image.postId, list);
+    }
   }
 
   return rows.map((row) => ({
@@ -117,9 +125,12 @@ export async function getPublicPost(db: Db, publicId: string): Promise<PostWithI
 }
 
 /** Public image delivery: only images of public, non-deleted posts. */
-export async function getPublicImage(db: Db, publicId: string): Promise<{ r2Key: string } | null> {
+export async function getPublicImage(
+  db: Db,
+  publicId: string,
+): Promise<{ publicId: string; r2Key: string } | null> {
   const rows = await db
-    .select({ r2Key: chirauraImages.r2Key })
+    .select({ publicId: chirauraImages.publicId, r2Key: chirauraImages.r2Key })
     .from(chirauraImages)
     .innerJoin(chirauraPosts, eq(chirauraImages.postId, chirauraPosts.id))
     .where(
@@ -174,21 +185,15 @@ export type NewImage = {
   position: number;
 };
 
-/**
- * Inserts the post and its images in one D1 batch (a single transaction).
- * Images reference the post via a subquery on public_id because the numeric
- * id is assigned inside the same batch.
- */
-export async function createPost(
-  db: Db,
-  input: {
-    publicId: string;
-    body: string;
-    visibility: Visibility;
-    createdAt: number;
-    images: NewImage[];
-  },
-): Promise<void> {
+type CreatePostInput = {
+  publicId: string;
+  body: string;
+  visibility: Visibility;
+  createdAt: number;
+  images: NewImage[];
+};
+
+async function insertPostBatch(db: Db, input: CreatePostInput): Promise<void> {
   const postInsert = db.insert(chirauraPosts).values({
     publicId: input.publicId,
     body: input.body,
@@ -208,11 +213,36 @@ export async function createPost(
       position: image.position,
     }),
   );
-  const statements = [postInsert, ...imageInserts] as unknown as [
-    typeof postInsert,
-    ...(typeof postInsert)[],
-  ];
+  const statements: [BatchItem<"sqlite">, ...BatchItem<"sqlite">[]] = [postInsert, ...imageInserts];
   await db.batch(statements);
+}
+
+/**
+ * Inserts the post and its images in one D1 batch (a single transaction).
+ * Images reference the post via a subquery on public_id because the numeric
+ * id is assigned inside the same batch. Public IDs are regenerated on a
+ * unique-constraint collision.
+ */
+export async function createPost(db: Db, input: CreatePostInput): Promise<void> {
+  let publicId = input.publicId;
+  let images = input.images;
+
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await insertPostBatch(db, { ...input, publicId, images });
+      return;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (
+        attempt >= MAX_ID_RETRIES - 1 ||
+        !/UNIQUE constraint failed: chiraura_(posts|images)\.public_id/.test(message)
+      ) {
+        throw error;
+      }
+      publicId = nanoid(21);
+      images = images.map((image) => ({ ...image, publicId: nanoid(21) }));
+    }
+  }
 }
 
 export async function softDeletePost(db: Db, publicId: string, now: number): Promise<boolean> {
@@ -276,10 +306,15 @@ export async function purgeTrashedPosts(
       continue;
     }
 
-    await db.batch([
-      db.delete(chirauraImages).where(eq(chirauraImages.postId, post.id)),
-      db.delete(chirauraPosts).where(eq(chirauraPosts.id, post.id)),
-    ]);
+    try {
+      await db.batch([
+        db.delete(chirauraImages).where(eq(chirauraImages.postId, post.id)),
+        db.delete(chirauraPosts).where(eq(chirauraPosts.id, post.id)),
+      ]);
+    } catch (error) {
+      console.error("chiraura purge db delete failed", error);
+      continue;
+    }
     purgedPosts++;
     purgedImages += images.length;
   }

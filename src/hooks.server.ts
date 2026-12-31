@@ -5,30 +5,30 @@ import { env } from "cloudflare:workers";
 
 const DEV_USER = { email: "dev@example.com" };
 
-const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1", "[::1]"]);
-
-/**
- * `vite preview` runs the production build locally without Cloudflare Access
- * in front of it, so treat loopback requests like dev. Deployed Workers are
- * never served on these hostnames, so production stays fail-closed.
- */
-function isLocalPreview(url: URL): boolean {
-  return LOCAL_HOSTNAMES.has(url.hostname);
+function isAdminPath(pathname: string): boolean {
+  let decoded = pathname;
+  try {
+    decoded = decodeURI(pathname);
+  } catch {
+    return pathname === "/admin" || pathname.startsWith("/admin/");
+  }
+  return decoded === "/admin" || decoded.startsWith("/admin/");
 }
 
 /**
  * Authentication is centralized here:
- * - `dev` builds and local preview bypass Access so /admin is usable locally.
+ * - `dev` builds bypass Access so /admin is usable locally.
  * - everything under /admin requires a valid Cloudflare Access JWT in production.
  * Public routes never require authentication. Per-post visibility is decided
  * in the repository layer, not here.
  */
 export const handle: Handle = async ({ event, resolve }) => {
   event.locals.user = null;
-  const { pathname } = event.url;
-  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
+  const routeId: string | null = event.route.id;
+  const isAdmin =
+    routeId === "/admin" || !!routeId?.startsWith("/admin/") || isAdminPath(event.url.pathname);
 
-  if (dev || isLocalPreview(event.url)) {
+  if (dev) {
     event.locals.user = DEV_USER;
   } else if (isAdmin) {
     const token =

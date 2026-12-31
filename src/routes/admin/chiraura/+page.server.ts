@@ -69,7 +69,7 @@ export const actions: Actions = {
   create: async ({ request, cookies }) => {
     const form = await request.formData();
     const values = readValues(form);
-    const parsed = validatePostInput(values);
+    const parsed = validatePostInput({ body: values.body, visibility: form.get("visibility") });
     if (!parsed.ok) {
       const errors: FormErrors = parsed.errors;
       return fail(400, { action: "create" as const, errors, values });
@@ -117,10 +117,12 @@ export const actions: Actions = {
       return fail(400, { action: "create" as const, errors, values });
     }
 
-    try {
-      await Promise.all(prepared.map(({ data, image }) => putImage(env.MEDIA, image.r2Key, data)));
-    } catch (error) {
-      console.error("chiraura image upload failed", error);
+    const uploads = await Promise.allSettled(
+      prepared.map(({ data, image }) => putImage(env.MEDIA, image.r2Key, data)),
+    );
+    const failedUpload = uploads.find((result) => result.status === "rejected");
+    if (failedUpload?.status === "rejected") {
+      console.error("chiraura image upload failed", failedUpload.reason);
       await deleteImages(
         env.MEDIA,
         prepared.map(({ image }) => image.r2Key),

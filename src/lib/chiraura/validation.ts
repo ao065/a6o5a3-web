@@ -10,12 +10,12 @@ export const VISIBILITIES = ["public", "private"] as const;
 export type Visibility = (typeof VISIBILITIES)[number];
 
 /** Form submissions send CRLF line endings; store and count LF only. */
-export const normalizeBody = (raw: string) => raw.replace(/\r\n?/g, "\n").trim();
+export const normalizeBody = (raw: string) => raw.replace(/\r\n?/g, "\n");
 
 const bodySchema = v.pipe(
   v.string("本文を入力してください"),
   v.transform(normalizeBody),
-  v.minLength(1, "本文を入力してください"),
+  v.check((value) => value.trim().length > 0, "本文を入力してください"),
   v.maxLength(BODY_MAX_LENGTH, `本文は${BODY_MAX_LENGTH}文字以内にしてください`),
 );
 

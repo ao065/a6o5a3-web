@@ -4,8 +4,8 @@ import { linkify } from "./linkify";
 import { BODY_MAX_LENGTH, normalizeBody, validatePostInput } from "./validation";
 
 describe("normalizeBody", () => {
-  it("converts CRLF and CR to LF", () => {
-    expect(normalizeBody("a\r\nb\rc\n")).toBe("a\nb\nc");
+  it("converts CRLF and CR to LF without trimming", () => {
+    expect(normalizeBody("a\r\nb\rc\n")).toBe("a\nb\nc\n");
   });
 });
 
@@ -51,6 +51,12 @@ describe("validatePostInput", () => {
   it("accepts exactly BODY_MAX_LENGTH characters", () => {
     const result = validatePostInput({ body: "a".repeat(BODY_MAX_LENGTH), visibility: "public" });
     expect(result.ok).toBe(true);
+  });
+
+  it("preserves surrounding whitespace", () => {
+    const result = validatePostInput({ body: "  hello\n", visibility: "public" });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.body).toBe("  hello\n");
   });
 });
 

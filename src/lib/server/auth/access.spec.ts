@@ -51,6 +51,10 @@ describe("verifyAccessJwt", () => {
     expect(await verifyAccessJwt(await sign({}, { expiresIn: -60 }), config, keySet)).toBeNull();
   });
 
+  it("rejects a token without an email claim", async () => {
+    expect(await verifyAccessJwt(await sign({}), config, keySet)).toBeNull();
+  });
+
   it("rejects missing tokens and missing config", async () => {
     const token = await sign();
     expect(await verifyAccessJwt(null, config, keySet)).toBeNull();

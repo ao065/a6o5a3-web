@@ -138,6 +138,10 @@ describe("inspectWebp", () => {
     expect(result.ok).toBe(false);
   });
 
+  it("rejects multiple image chunks", () => {
+    expect(inspectWebp(webp(vp8(100, 100), vp8(100, 100))).ok).toBe(false);
+  });
+
   it("rejects non-WebP data and truncated buffers", () => {
     expect(inspectWebp(new Uint8Array(0)).ok).toBe(false);
     expect(inspectWebp(textEncoder.encode("GIF89a")).ok).toBe(false);
