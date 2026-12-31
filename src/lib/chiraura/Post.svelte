@@ -43,6 +43,13 @@
 </article>
 
 <style>
+  .post {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border, #ccc);
+    border-radius: 4px;
+    background: var(--color-surface, #f5f5f5);
+  }
+
   .body {
     margin: 0 0 0.5rem;
     white-space: pre-wrap;

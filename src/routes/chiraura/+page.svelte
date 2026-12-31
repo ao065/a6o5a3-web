@@ -13,7 +13,6 @@
 
 <header>
   <h1>chiraura</h1>
-  <p>チラシの裏</p>
 </header>
 
 <main>
@@ -44,12 +43,6 @@
   h1 {
     font-size: 1.25rem;
     margin: 0;
-  }
-
-  header p {
-    margin: 0.25rem 0 0;
-    color: var(--color-muted, #666);
-    font-size: 0.875rem;
   }
 
   .feed {
