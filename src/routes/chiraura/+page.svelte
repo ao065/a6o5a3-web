@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import Post from "#lib/chiraura/Post.svelte";
   import type { PageProps } from "./$types";
 
@@ -29,7 +30,9 @@
   </ol>
 
   {#if data.nextCursor}
-    <p class="more"><a href={`?before=${encodeURIComponent(data.nextCursor)}`}>もっと見る</a></p>
+    <p class="more">
+      <a href={resolve(`/chiraura?before=${encodeURIComponent(data.nextCursor)}`)}>もっと見る</a>
+    </p>
   {/if}
 </main>
 

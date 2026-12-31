@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import Post from "#lib/chiraura/Post.svelte";
   import type { PageProps } from "./$types";
 
@@ -10,7 +11,7 @@
 </svelte:head>
 
 <main>
-  <p class="back"><a href="/chiraura">← chiraura</a></p>
+  <p class="back"><a href={resolve("/chiraura")}>← chiraura</a></p>
   <Post post={data.post} linkTime={false} />
 </main>
 

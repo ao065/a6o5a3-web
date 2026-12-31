@@ -7,6 +7,7 @@
     MAX_IMAGE_EDGE,
     type Visibility,
   } from "#lib/chiraura/validation.ts";
+  import { resolve } from "$app/paths";
   import { onMount, untrack } from "svelte";
   import type { PageProps } from "./$types";
 
@@ -137,7 +138,7 @@
 
 <header>
   <h1>chiraura 管理</h1>
-  <p><a href="/chiraura">公開フィード</a></p>
+  <p><a href={resolve("/chiraura")}>公開フィード</a></p>
 </header>
 
 <main>
@@ -223,7 +224,7 @@
             </span>
             <time datetime={post.createdAtIso}>{post.createdAt}</time>
             {#if post.visibility === "public"}
-              <a href={`/chiraura/${post.publicId}`}>公開ページ</a>
+              <a href={resolve("/chiraura/[publicId]", { publicId: post.publicId })}>公開ページ</a>
             {/if}
           </div>
           <Post {post} linkTime={false} />

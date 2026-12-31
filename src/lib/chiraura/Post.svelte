@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import { linkify } from "./linkify";
   import type { PostView } from "./types";
 
@@ -9,6 +10,7 @@
   <p class="body">
     {#each linkify(post.body) as part, i (i)}
       {#if part.type === "link"}
+        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- linkify only emits absolute http(s) URLs -->
         <a href={part.href} rel="noopener noreferrer nofollow">{part.value}</a>
       {:else}
         {part.value}
@@ -31,7 +33,7 @@
   {/if}
   <footer>
     {#if linkTime}
-      <a href={`/chiraura/${post.publicId}`}>
+      <a href={resolve("/chiraura/[publicId]", { publicId: post.publicId })}>
         <time datetime={post.createdAtIso}>{post.createdAt}</time>
       </a>
     {:else}
