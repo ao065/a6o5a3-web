@@ -22,6 +22,11 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio"
   },
+  "dependencies": {
+    "jose": "^6.3.1",
+    "nanoid": "^6.0.2",
+    "valibot": "^1.6.0"
+  },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261223.1",
     "@playwright/test": "^1.65.1",

@@ -9,6 +9,9 @@ export default defineConfig({
     },
     env: {
       DB: bindings.d1({ name: "a6o5a3-web-db" }),
+      MEDIA: bindings.r2({ name: "a6o5a3-web-media" }),
+      ACCESS_TEAM_DOMAIN: bindings.secret(),
+      ACCESS_AUD: bindings.secret(),
     },
   },
 });

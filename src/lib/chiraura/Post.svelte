@@ -1,0 +1,72 @@
+<script lang="ts">
+  import { linkify } from "./linkify";
+  import type { PostView } from "./types";
+
+  let { post, linkTime = true }: { post: PostView; linkTime?: boolean } = $props();
+</script>
+
+<article class="post">
+  <p class="body">
+    {#each linkify(post.body) as part, i (i)}
+      {#if part.type === "link"}
+        <a href={part.href} rel="noopener noreferrer nofollow">{part.value}</a>
+      {:else}
+        {part.value}
+      {/if}
+    {/each}
+  </p>
+  {#if post.images.length > 0}
+    <div class="images">
+      {#each post.images as image (image.publicId)}
+        <img
+          src={image.url}
+          width={image.width}
+          height={image.height}
+          alt={image.alt ?? ""}
+          loading="lazy"
+          decoding="async"
+        />
+      {/each}
+    </div>
+  {/if}
+  <footer>
+    {#if linkTime}
+      <a href={`/chiraura/${post.publicId}`}>
+        <time datetime={post.createdAtIso}>{post.createdAt}</time>
+      </a>
+    {:else}
+      <time datetime={post.createdAtIso}>{post.createdAt}</time>
+    {/if}
+  </footer>
+</article>
+
+<style>
+  .body {
+    margin: 0 0 0.5rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .images img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    max-height: 20rem;
+    width: auto;
+  }
+
+  footer {
+    font-size: 0.75rem;
+  }
+
+  footer a {
+    color: var(--color-muted, #666);
+  }
+</style>
