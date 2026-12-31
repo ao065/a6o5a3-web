@@ -7,6 +7,7 @@ import { sveltekit } from "@sveltejs/kit/vite";
 export default defineConfig({
   staged: {
     "*": "vp check --fix",
+    "*.svelte": "eslint --fix",
   },
   fmt: {
     svelte: true,
@@ -15,8 +16,13 @@ export default defineConfig({
     rules: {
       "vite-plus/prefer-vite-plus-imports": "error",
       "vite-plus/vitest-matcher-types": "error",
+      "drizzle/enforce-delete-with-where": ["error", { drizzleObjectName: ["db"] }],
+      "drizzle/enforce-update-with-where": ["error", { drizzleObjectName: ["db"] }],
     },
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
+    jsPlugins: [
+      { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
+      { name: "drizzle", specifier: "eslint-plugin-drizzle" },
+    ],
     options: { typeAware: true, typeCheck: true },
   },
   plugins: lazyPlugins(() => [

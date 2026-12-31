@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "vp dev",
     "build": "vp build",
-    "preview": "vp preview",
+    "preview": "vp build && vp preview",
     "prepare": "vp config && svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
@@ -20,7 +20,13 @@
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:seed": "vpx ./scripts/seed.ts",
     "db:studio": "drizzle-kit studio"
+  },
+  "dependencies": {
+    "jose": "^6.3.1",
+    "nanoid": "^6.0.2",
+    "valibot": "^1.6.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261223.1",
@@ -30,6 +36,8 @@
     "@sveltejs/vite-devtools-svelte": "^0.11.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@types/node": "^26",
+    "@typescript-eslint/parser": "^8.79.0",
+    "@typescript-eslint/utils": "^8.79.0",
     "@vitejs/devtools": "^0.8.3",
     "@vitejs/devtools-oxc": "^0.8.3",
     "@vitejs/devtools-rolldown": "^0.8.3",
@@ -39,6 +47,10 @@
     "cf": "^1.4.0",
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
+    "eslint": "^10.17.0",
+    "eslint-plugin-drizzle": "^0.2.3",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.15.1",
     "playwright": "^1.65.1",
     "svelte": "^5.57.3",
     "svelte-check": "^4.7.8",

@@ -28,4 +28,7 @@ test-results
 !.vscode/settings.json
 !.vscode/extensions.json
 
+# Docs
+docs/design.md
+
 # dotenv environment variable files
